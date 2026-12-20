@@ -46,6 +46,11 @@ nav button.on{color:var(--pri);font-weight:700}
 .chk{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed var(--line)}
 .chk input{width:20px;height:20px;flex:none}
 .done span{text-decoration:line-through;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;width:64px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;color:var(--mute);font-size:12px;line-height:1.4}
+.chip b{font-size:17px;color:var(--ink)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#dbeafe}.chip.on b{color:#fff}
+.mapbtn{display:inline-block;margin:6px 6px 0 0;padding:5px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--pri);font-size:13px;text-decoration:none}
 .scroll{overflow-x:auto}
 </style>
 </head>
@@ -63,7 +68,7 @@ nav button.on{color:var(--pri);font-weight:700}
   <div class="row"><input id="chkIn" placeholder="新增項目"><button onclick="addChk()">加入</button></div></div>
 </section>
 
-<section id="tab-plan" class="tab"><div id="days"></div></section>
+<section id="tab-plan" class="tab"><div id="chips" class="chips"></div><div id="days"></div></section>
 
 <section id="tab-pay" class="tab">
  <div class="card"><div class="sub">總花費（台幣）</div><div class="big" id="tot">0</div>
@@ -120,7 +125,7 @@ if(diff>0){$('cd').textContent=diff}else if(diff>-N){$('cd').textContent='Day '+
 function build(id,key,defs){var h='';defs.forEach(function(f){h+='<div><label>'+f[1]+'</label><input data-g="'+key+'" data-k="'+f[0]+'" placeholder="'+f[2]+'"></div>'});
  $(id).innerHTML=h;$(id).querySelectorAll('input').forEach(function(i){i.onchange=function(){var o=Object.assign({},S.cfg[key]||{});o[i.dataset.k]=i.value;setCfg(key,o)}})}
 build('flight','flight',[['go','去程航班','例如 KE000'],['gt','去程時間','1/20 08:00'],['bk','回程航班','例如 KE000'],['bt','回程時間','1/26 18:00']]);
-build('hotel','hotel',[['name','飯店名稱','名稱'],['addr','地址','地址'],['ci','入住','1/20 15:00'],['co','退房','1/26 11:00']]);
+build('hotel','hotel',[['name','飯店名稱','名稱'],['addr','地址','地址'],['tel','聯繫電話','例如 +82-32-000-0000']]);
 function fill(){document.querySelectorAll('[data-g]').forEach(function(i){if(i!==document.activeElement)i.value=((S.cfg[i.dataset.g]||{})[i.dataset.k])||''});
  if($('rate')!==document.activeElement)$('rate').value=rate();
  if($('bud')!==document.activeElement)$('bud').value=S.cfg.bud||''}
@@ -135,16 +140,41 @@ function renderChk(){var h='';S.chk.slice().sort(function(a,b){return (a.ts||0)-
  if($('defChk'))$('defChk').onclick=function(){DEF.forEach(function(t,i){add('chk',{t:t,d:0});})}}
 window.addChk=function(){var v=$('chkIn').value.trim();if(!v)return;add('chk',{t:v,d:0});$('chkIn').value=''};
 
+var CUR=(diff<=0&&diff>-N)?-diff:0;
+var CONC={2:['19:00','N 區','龜 419 號　茵 619 號'],3:['17:00','Y 區','龜 578 號　茵 740 號'],4:['16:00','I 區','龜 791 號　茵 625 號']};
+var ST={0:[
+['03:20','✈️ 台北桃園 T1 起飛','航班 RF5183',[['桃園機場 T1','Taiwan Taoyuan International Airport Terminal 1']]],
+['07:15','🛬 抵達清州機場 T1','入境、領行李，預留約 1 小時',[['清州機場','청주국제공항']]],
+['選項 A','🚌 清州機場 → 仁川客運站','約 08:30 起可上車。首班 07:15、末班 12:40，票價 ₩11,700，途經清州北部。車程時間我沒查到，請用 Naver Map 確認。<br>下車後再轉地鐵或公車前往仁川機場或住宿。',[['清州機場','청주국제공항'],['仁川客運站','인천터미널']]],
+['選項 B','🚌 清州客運站 → 仁川機場 T1','先從清州機場到清州市外巴士客運站（接駁方式出發前確認），再搭直達巴士：約每 30 分鐘一班，車程約 2 小時 10 至 25 分，票價約 ₩23,800 至 31,000。<br>備案：計程車或包車，約 2 小時，預約車約 ₩19 至 23 萬，三人分攤可考慮。',[['清州客運站','Cheongju Intercity Bus Terminal'],['仁川機場 T1','Incheon International Airport Terminal 1']]]
+]};
+function mdw(i){var d=new Date(START);d.setDate(d.getDate()+i);return [(d.getMonth()+1)+'/'+d.getDate(),'週'+WD[d.getDay()]]}
+var TT=['抵達仁川','仁川','ATEEZ 演唱會 Day 1','ATEEZ 演唱會 Day 2','ATEEZ 演唱會 Day 3','仁川','返程'];
+function banner(d){var cc=d>=2&&d<=4,fly=d===0||d===6,sk=cc?['#2a1b4d','#6a3ea1']:['#6aa4dc','#cfe4f7'];
+ var s='<div style="position:relative;margin-top:10px"><svg viewBox="0 0 360 120" width="100%" style="display:block;border-radius:14px" role="img" aria-label="Day '+(d+1)+'"><defs><linearGradient id="g'+d+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sk[0]+'"/><stop offset="1" stop-color="'+sk[1]+'"/></linearGradient></defs><rect width="360" height="120" fill="url(#g'+d+')"/>';
+ [[30,20],[90,40],[150,15],[210,35],[270,22],[330,48],[60,72],[240,62]].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#fff" opacity=".7"/>'});
+ s+='<circle cx="315" cy="26" r="14" fill="'+(cc?'#f5e6ff':'#f2c987')+'"/>';
+ [[10,70,30,50],[45,85,25,35],[75,60,28,60],[250,75,30,45],[285,65,26,55],[320,82,30,38]].forEach(function(r){s+='<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" fill="'+(cc?'#1a1233':'#9db7cf')+'"/>'});
+ if(cc){s+='<polygon points="180,120 120,20 150,20" fill="#ff8ad8" opacity=".35"/><polygon points="180,120 210,20 240,20" fill="#8ad8ff" opacity=".35"/><polygon points="180,120 160,10 200,10" fill="#fff2a8" opacity=".3"/><rect x="130" y="88" width="100" height="32" rx="10" fill="#120c26"/>';[0,1,2,3,4,5,6].forEach(function(i){s+='<circle cx="'+(142+i*13)+'" cy="104" r="3" fill="'+(i%2?'#ff8ad8':'#8ad8ff')+'"/>'})}
+ else if(fly){s+='<g transform="translate('+(d?150:120)+',34)"><ellipse cx="40" cy="14" rx="36" ry="7" fill="#fff"/><polygon points="30,14 50,14 38,-4 30,-4" fill="#e8eef5"/><polygon points="30,14 50,14 40,34 32,34" fill="#e8eef5"/><polygon points="68,12 80,2 80,14" fill="#fff"/></g>'}
+ else{s+='<rect x="176" y="40" width="8" height="80" fill="#4a6a8a"/><polygon points="180,22 172,44 188,44" fill="#e8505b"/><rect x="170" y="62" width="20" height="6" fill="#4a6a8a"/>'}
+ return s+'<rect y="112" width="360" height="8" fill="#fff" opacity=".85"/></svg><div style="position:absolute;left:10px;bottom:14px;background:rgba(255,255,255,.92);color:#1d2b3a;border-radius:10px;padding:4px 12px;font-weight:700;font-size:15px">Day '+(d+1)+' ・ '+TT[d]+'</div></div>'}
+function weatherBar(){return '<div style="background:#2B6CB0;color:#fff;border-radius:14px;padding:12px 14px;margin:10px 0 2px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:18px;font-weight:700">❄️ 約 -7° / 2°</span><span style="font-size:13px;opacity:.9">仁川 1 月常年氣溫</span></div><div class="sub" style="margin-bottom:8px">不是即時預報，出發前一週再確認天氣</div>'}
 function renderPlan(){var keep={};document.querySelectorAll('#days input').forEach(function(i){if(i.value)keep[i.id]=i.value});
- var h='';
- for(var d=0;d<N;d++){var L2=S.plan.filter(function(x){return x.day===d}).sort(function(a,b){return (a.t||'99').localeCompare(b.t||'99')||(a.ts||0)-(b.ts||0)});
-  h+='<div class="card day"><h3>Day '+(d+1)+' ・ '+dstr(d)+'</h3>';
-  if(!L2.length)h+='<div class="sub">還沒有行程</div>';
-  L2.forEach(function(it){h+='<div class="item"><div class="t">'+esc(it.t||'—')+'</div><div class="b">'+esc(it.n)+'</div><button class="ghost" data-id="'+it.id+'">✕</button></div>'});
-  h+='<div class="row"><input type="time" id="pt'+d+'" style="width:110px"><input id="pn'+d+'" placeholder="景點或活動"><button data-add="'+d+'">＋</button></div></div>'}
+ var sl=$('chips').scrollLeft,c='';
+ for(var k=0;k<N;k++){var m=mdw(k);c+='<button type="button" class="chip'+(k===CUR?' on':'')+'" data-c="'+k+'"><b>'+m[0]+'</b><span>'+m[1]+'</span><span>Day '+(k+1)+'</span></button>'}
+ $('chips').innerHTML=c;$('chips').scrollLeft=sl;
+ $('chips').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){CUR=+b.dataset.c;renderPlan()}});
+ var d=CUR,L2=S.plan.filter(function(x){return x.day===d}).sort(function(a,b){return (a.t||'99').localeCompare(b.t||'99')||(a.ts||0)-(b.ts||0)});
+ var h=banner(d)+weatherBar()+'<div class="card day"><h3>Day '+(d+1)+' ・ '+dstr(d)+'</h3>';
+ if(CONC[d]){var q=CONC[d];h+='<div style="background:var(--bg);border-radius:10px;padding:10px;margin:8px 0"><b>🎤 ATEEZ ZERO TO ALL</b><div class="sub">NAVER ARENA at INSPIRE ・ '+q[0]+' 開演</div><div style="margin-top:4px"><b>'+q[1]+'</b>　'+q[2]+'</div><div class="sub">綵排與整隊時間：官方公布後再補</div></div>'}
+ if(ST[d]){ST[d].forEach(function(r){h+='<div class="item"><div class="t" style="width:58px;font-size:13px">'+r[0]+'</div><div class="b"><b>'+r[1]+'</b><div class="sub">'+r[2]+'</div>'+(r[3]||[]).map(function(m){return '<a class="mapbtn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m[1])+'">📍 '+m[0]+'</a>'}).join('')+'</div></div>'})}
+ if(!L2.length)h+='<div class="sub">還沒有行程</div>';
+ L2.forEach(function(it){h+='<div class="item"><div class="t">'+esc(it.t||'—')+'</div><div class="b">'+esc(it.n)+'</div><button class="ghost" data-id="'+it.id+'">✕</button></div>'});
+ h+='<div class="row"><input type="time" id="pt'+d+'" style="width:110px"><input id="pn'+d+'" placeholder="景點或活動"><button data-add="'+d+'">＋</button></div></div>';
  $('days').innerHTML=h;
  Object.keys(keep).forEach(function(k){if($(k))$(k).value=keep[k]});
- $('days').querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var d=+b.dataset.add,n=$('pn'+d).value.trim();if(!n)return;var t=$('pt'+d).value;$('pn'+d).value='';$('pt'+d).value='';add('plan',{day:d,t:t,n:n})}});
+ $('days').querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var n=$('pn'+d).value.trim();if(!n)return;var t=$('pt'+d).value;$('pn'+d).value='';$('pt'+d).value='';add('plan',{day:d,t:t,n:n})}});
  $('days').querySelectorAll('[data-id]').forEach(function(b){b.onclick=function(){del('plan',b.dataset.id)}})}
 
 var dayOpts='<option value="-1">不指定日期</option>';for(var i=0;i<N;i++)dayOpts+='<option value="'+i+'">Day '+(i+1)+' '+dstr(i)+'</option>';
