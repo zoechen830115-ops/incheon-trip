@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>2027 仁川七日旅行手帳</title>
+<meta name="claude:search" content="手機優先的仁川七天六夜自由行手帳網頁，可多人即時同步，含出發倒數、登機證風格航班卡、每日行程時間軸（可新增刪除）、旅行記帳（韓元與台幣換算、三人分帳結算、分類統計、預算）與行前清單。資料存在瀏覽器本機。冷色冬季旅遊手帳風格。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B6CB0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="仁川旅行">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3f8;--card:#fff;--ink:#1d2b3a;--mute:#6b7c8f;--pri:#2B6CB0;--acc:#e8505b;--line:#dbe4ee;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#18232f;--ink:#e6edf4;--mute:#8fa1b3;--pri:#5aa3e8;--acc:#ff7a85;--line:#27364a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1720;--card:#18232f;--ink:#e6edf4;--mute:#8fa1b3;--pri:#5aa3e8;--acc:#ff7a85;--line:#27364a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;max-width:560px;margin:0 auto;padding:0 14px 90px}
+header{padding:22px 4px 8px}
+h1{font-size:22px;margin:0}
+.sub{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.hero{background:linear-gradient(135deg,#2B6CB0,#4a9be0);color:#fff;border:0;text-align:center}
+.hero .n{font-size:44px;font-weight:700;line-height:1}
+.pass{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pass label{font-size:11px;color:var(--mute);display:block}
+input,select,button{font:inherit;color:var(--ink)}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+button{border:0;border-radius:9px;padding:8px 14px;background:var(--pri);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--mute);padding:2px 8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;max-width:140px;background:transparent;color:var(--mute);border-radius:0;padding:12px 4px;font-size:13px}
+nav button.on{color:var(--pri);font-weight:700}
+.tab{display:none}.tab.on{display:block}
+.day h3{margin:0 0 2px;font-size:16px}
+.item{display:flex;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.item .t{width:48px;color:var(--pri);font-weight:600;flex:none}
+.item .b{flex:1}
+.row{display:flex;gap:6px;margin-top:8px}
+.row input{min-width:0}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:3px 0 8px}
+.bar i{display:block;height:100%;background:var(--pri)}
+.big{font-size:28px;font-weight:700}
+.exp{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+.exp .b{flex:1}.exp .a{text-align:right;font-weight:600}
+.chk{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed var(--line)}
+.chk input{width:20px;height:20px;flex:none}
+.done span{text-decoration:line-through;color:var(--mute)}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><div style="float:right"></div><h1>✈️ 仁川七日旅行手帳</h1><div class="sub">2027/1/20 – 1/26 ・ 六晚七天</div><div class="sub" id="sync"></div></header>
+
+<section id="tab-home" class="tab on">
+ <div class="card hero"><div class="sub" style="color:#dbeafe">距離出發還有</div><div class="n" id="cd">–</div><div id="cdt">天</div></div>
+ <div class="card"><b>📲 加到手機主畫面</b><div class="sub" style="margin-top:4px">iPhone：Safari 點分享 → 加入主畫面。Android：Chrome 點右上選單 → 加到主畫面。之後點圖示就能直接開啟。</div></div>
+ <div class="card"><b>🎫 航班資訊</b>
+  <div class="pass" style="margin-top:8px" id="flight"></div></div>
+ <div class="card"><b>🏨 住宿</b>
+  <div class="pass" style="margin-top:8px" id="hotel"></div></div>
+ <div class="card"><b>✅ 行前清單</b><div id="chk"></div>
+  <div class="row"><input id="chkIn" placeholder="新增項目"><button onclick="addChk()">加入</button></div></div>
+</section>
+
+<section id="tab-plan" class="tab"><div id="days"></div></section>
+
+<section id="tab-pay" class="tab">
+ <div class="card"><div class="sub">總花費（台幣）</div><div class="big" id="tot">0</div>
+  <div class="sub" id="totk"></div>
+  <div class="pass" style="margin-top:10px">
+   <div><label>匯率（1 韓元 ＝ 台幣）</label><input id="rate" type="number" step="0.0001"></div>
+   <div><label>預算（台幣）</label><input id="bud" type="number"></div></div>
+  <div class="bar"><i id="budbar" style="width:0"></i></div><div class="sub" id="budt"></div></div>
+ <div class="card"><b>＋ 新增支出</b>
+  <div class="pass" style="margin-top:8px">
+   <input id="eAmt" type="number" inputmode="decimal" placeholder="金額">
+   <select id="eCur"><option>KRW</option><option>TWD</option></select>
+   <select id="eCat"><option>餐飲</option><option>交通</option><option>住宿</option><option>購物</option><option>門票</option><option>其他</option></select>
+   <select id="eDay"></select></div>
+  <div class="pass" style="margin-top:8px"><div><label>誰付的</label><select id="ePay"><option>阿美</option><option>龜</option><option>茵</option></select></div><div><label>誰分攤（預設三人平分）</label><div style="padding-top:6px"><label style="display:inline-block;margin-right:8px;font-size:14px;color:var(--ink)"><input type="checkbox" class="who" value="阿美" checked style="width:auto"> 阿美</label><label style="display:inline-block;margin-right:8px;font-size:14px;color:var(--ink)"><input type="checkbox" class="who" value="龜" checked style="width:auto"> 龜</label><label style="display:inline-block;font-size:14px;color:var(--ink)"><input type="checkbox" class="who" value="茵" checked style="width:auto"> 茵</label></div></div></div>
+  <div class="row"><input id="eNote" placeholder="備註（例如：烤肉晚餐）"><button onclick="addExp()">加入</button></div></div>
+ <div class="card"><b>💸 分帳結算</b><div id="settle" style="margin-top:8px"></div></div>
+ <div class="card"><b>分類統計</b><div id="cats" style="margin-top:8px"></div></div>
+ <div class="card"><b>明細</b><div id="exps"></div></div>
+</section>
+
+<nav>
+ <button class="on" data-t="home">總覽</button>
+ <button data-t="plan">行程</button>
+ <button data-t="pay">記帳</button>
+</nav>
+
+<script>
+(function(){
+var K='incheon27b',START=new Date(2027,0,20),N=7,WD=['日','一','二','三','四','五','六'],P=['阿美','龜','茵'];
+var DEF=['護照（效期 6 個月以上）','K-ETA／入境資料確認','網路卡或 eSIM','T-money 交通卡','行動電源與轉接頭','保暖衣物、暖暖包','旅平險'];
+var S={cfg:{},plan:[],exps:[],chk:[]},L={exps:[],plan:[],chk:[],cfg:{}},DB=null;
+try{L=Object.assign(L,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+['exps','plan','chk'].forEach(function(c){if(!Array.isArray(L[c]))L[c]=[]});if(!L.cfg||typeof L.cfg!=='object')L.cfg={};
+function persist(){try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(i){return document.getElementById(i)}
+function dstr(i){var d=new Date(START);d.setDate(d.getDate()+i);return (d.getMonth()+1)+'/'+d.getDate()+'（'+WD[d.getDay()]+'）'}
+function msg(t){$('sync').textContent=t}
+function fail(){msg('⚠️ 儲存失敗：你可能沒有編輯權限，請向建立者索取「編輯」權限')}
+function rate(){return parseFloat(S.cfg.rate)||0.023}
+function localSync(){S.cfg=L.cfg;['exps','plan','chk'].forEach(function(c){S[c]=L[c]});renderAll()}
+function add(c,o){o.ts=Date.now();if(DB){DB.collection(c).add(o).catch(fail)}else{o.id='l'+o.ts+Math.random().toString(36).slice(2,6);L[c].push(o);persist();localSync()}}
+function upd(c,id,o){if(DB){DB.doc(c+'/'+id).update(o).catch(fail)}else{L[c].forEach(function(x){if(x.id===id)Object.assign(x,o)});persist();localSync()}}
+function del(c,id){if(DB){DB.doc(c+'/'+id).delete().catch(fail)}else{L[c]=L[c].filter(function(x){return x.id!==id});persist();localSync()}}
+function setCfg(k,v){var o=Object.assign({},S.cfg);o[k]=v;if(DB){DB.doc('cfg/main').set(o).catch(fail)}else{L.cfg=o;persist();localSync()}}
+
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){
+ document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});
+ document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.id==='tab-'+b.dataset.t)});window.scrollTo(0,0)}});
+var diff=Math.ceil((START-new Date())/864e5);
+if(diff>0){$('cd').textContent=diff}else if(diff>-N){$('cd').textContent='Day '+(1-diff);$('cdt').textContent='旅程進行中'}else{$('cd').textContent='🎉';$('cdt').textContent='旅程結束'}
+
+function build(id,key,defs){var h='';defs.forEach(function(f){h+='<div><label>'+f[1]+'</label><input data-g="'+key+'" data-k="'+f[0]+'" placeholder="'+f[2]+'"></div>'});
+ $(id).innerHTML=h;$(id).querySelectorAll('input').forEach(function(i){i.onchange=function(){var o=Object.assign({},S.cfg[key]||{});o[i.dataset.k]=i.value;setCfg(key,o)}})}
+build('flight','flight',[['go','去程航班','例如 KE000'],['gt','去程時間','1/20 08:00'],['bk','回程航班','例如 KE000'],['bt','回程時間','1/26 18:00']]);
+build('hotel','hotel',[['name','飯店名稱','名稱'],['addr','地址','地址'],['ci','入住','1/20 15:00'],['co','退房','1/26 11:00']]);
+function fill(){document.querySelectorAll('[data-g]').forEach(function(i){if(i!==document.activeElement)i.value=((S.cfg[i.dataset.g]||{})[i.dataset.k])||''});
+ if($('rate')!==document.activeElement)$('rate').value=rate();
+ if($('bud')!==document.activeElement)$('bud').value=S.cfg.bud||''}
+$('rate').onchange=function(){setCfg('rate',parseFloat(this.value)||0.023)};
+$('bud').onchange=function(){setCfg('bud',this.value)};
+
+function renderChk(){var h='';S.chk.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)}).forEach(function(c){h+='<label class="chk '+(c.d?'done':'')+'"><input type="checkbox" '+(c.d?'checked':'')+' data-i="'+c.id+'"><span style="flex:1">'+esc(c.t)+'</span><button type="button" class="ghost" data-r="'+c.id+'">✕</button></label>'});
+ if(!S.chk.length)h='<div class="sub" style="margin-top:6px">還沒有項目 <button type="button" id="defChk" style="padding:3px 10px;margin-left:6px">載入預設清單</button></div>';
+ $('chk').innerHTML=h;
+ $('chk').querySelectorAll('input').forEach(function(i){i.onchange=function(){upd('chk',i.dataset.i,{d:i.checked?1:0})}});
+ $('chk').querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(e){e.preventDefault();del('chk',b.dataset.r)}});
+ if($('defChk'))$('defChk').onclick=function(){DEF.forEach(function(t,i){add('chk',{t:t,d:0});})}}
+window.addChk=function(){var v=$('chkIn').value.trim();if(!v)return;add('chk',{t:v,d:0});$('chkIn').value=''};
+
+function renderPlan(){var keep={};document.querySelectorAll('#days input').forEach(function(i){if(i.value)keep[i.id]=i.value});
+ var h='';
+ for(var d=0;d<N;d++){var L2=S.plan.filter(function(x){return x.day===d}).sort(function(a,b){return (a.t||'99').localeCompare(b.t||'99')||(a.ts||0)-(b.ts||0)});
+  h+='<div class="card day"><h3>Day '+(d+1)+' ・ '+dstr(d)+'</h3>';
+  if(!L2.length)h+='<div class="sub">還沒有行程</div>';
+  L2.forEach(function(it){h+='<div class="item"><div class="t">'+esc(it.t||'—')+'</div><div class="b">'+esc(it.n)+'</div><button class="ghost" data-id="'+it.id+'">✕</button></div>'});
+  h+='<div class="row"><input type="time" id="pt'+d+'" style="width:110px"><input id="pn'+d+'" placeholder="景點或活動"><button data-add="'+d+'">＋</button></div></div>'}
+ $('days').innerHTML=h;
+ Object.keys(keep).forEach(function(k){if($(k))$(k).value=keep[k]});
+ $('days').querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var d=+b.dataset.add,n=$('pn'+d).value.trim();if(!n)return;var t=$('pt'+d).value;$('pn'+d).value='';$('pt'+d).value='';add('plan',{day:d,t:t,n:n})}});
+ $('days').querySelectorAll('[data-id]').forEach(function(b){b.onclick=function(){del('plan',b.dataset.id)}})}
+
+var dayOpts='<option value="-1">不指定日期</option>';for(var i=0;i<N;i++)dayOpts+='<option value="'+i+'">Day '+(i+1)+' '+dstr(i)+'</option>';
+$('eDay').innerHTML=dayOpts;
+function twd(e){return e.cur==='TWD'?e.amt:e.amt*rate()}
+function krw(e){return e.cur==='KRW'?e.amt:e.amt/rate()}
+window.addExp=function(){var a=parseFloat($('eAmt').value);if(!a||a<=0)return;
+ var who=[];document.querySelectorAll('.who').forEach(function(c){if(c.checked)who.push(c.value)});if(!who.length)return;
+ add('exps',{amt:a,cur:$('eCur').value,cat:$('eCat').value,day:+$('eDay').value,note:$('eNote').value.trim(),pay:$('ePay').value,who:who});
+ $('eAmt').value='';$('eNote').value=''};
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function settle(){var bal={},paid={};P.forEach(function(p){bal[p]=0;paid[p]=0});
+ S.exps.forEach(function(e){if(!e.pay||paid[e.pay]===undefined)return;var t=twd(e),w=(e.who&&e.who.length)?e.who:P;paid[e.pay]+=t;bal[e.pay]+=t;w.forEach(function(p){if(bal[p]!==undefined)bal[p]-=t/w.length})});
+ var h='';P.forEach(function(p){h+='<div style="display:flex;justify-content:space-between"><span>'+p+'　已付 NT$ '+fmt(paid[p])+'</span><b style="color:'+(bal[p]>=0?'var(--pri)':'var(--acc)')+'">'+(bal[p]>=0?'應收 ':'應付 ')+'NT$ '+fmt(Math.abs(bal[p]))+'</b></div>'});
+ var cr=[],db=[];P.forEach(function(p){if(bal[p]>0.5)cr.push([p,bal[p]]);else if(bal[p]<-0.5)db.push([p,-bal[p]])});
+ cr.sort(function(a,b){return b[1]-a[1]});db.sort(function(a,b){return b[1]-a[1]});
+ var tr='',i=0,j=0;while(i<db.length&&j<cr.length){var m=Math.min(db[i][1],cr[j][1]);tr+='<div>'+db[i][0]+' → '+cr[j][0]+'：<b>NT$ '+fmt(m)+'</b></div>';db[i][1]-=m;cr[j][1]-=m;if(db[i][1]<0.5)i++;if(cr[j][1]<0.5)j++}
+ $('settle').innerHTML=h+'<div style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">'+(tr||'<div class="sub">目前不需要轉帳</div>')+'</div>'}
+function renderPay(){var T=0,Kt=0,C={};settle();
+ S.exps.forEach(function(e){var t=twd(e);T+=t;Kt+=krw(e);C[e.cat]=(C[e.cat]||0)+t});
+ $('tot').textContent='NT$ '+fmt(T);$('totk').textContent='約 ₩'+fmt(Kt);
+ var b=parseFloat(S.cfg.bud)||0;
+ $('budbar').style.width=b?Math.min(100,T/b*100)+'%':'0';
+ $('budbar').style.background=b&&T>b?'var(--acc)':'var(--pri)';
+ $('budt').textContent=b?(T>b?'超出預算 NT$ '+fmt(T-b):'剩餘 NT$ '+fmt(b-T)):'設定預算可看剩餘金額';
+ var h='';Object.keys(C).sort(function(a,b){return C[b]-C[a]}).forEach(function(k){h+='<div style="display:flex;justify-content:space-between"><span>'+esc(k)+'</span><span>NT$ '+fmt(C[k])+'</span></div><div class="bar"><i style="width:'+(T?C[k]/T*100:0)+'%"></i></div>'});
+ $('cats').innerHTML=h||'<div class="sub">尚無資料</div>';
+ h='';S.exps.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)}).forEach(function(e){h+='<div class="exp"><div class="b">'+esc(e.note||e.cat)+'<div class="sub">'+(e.pay?esc(e.pay)+' 付 ・ ':'')+esc(e.cat)+(e.who&&e.who.length<3?' ・ '+e.who.map(esc).join('、')+' 分攤':'')+(e.day>=0?' ・ Day '+(e.day+1):'')+'</div></div><div class="a">'+(e.cur==='KRW'?'₩':'NT$ ')+fmt(e.amt)+'<div class="sub">'+(e.cur==='KRW'?'≈ NT$ '+fmt(twd(e)):'')+'</div></div><button class="ghost" data-x="'+e.id+'">✕</button></div>'});
+ $('exps').innerHTML=h||'<div class="sub">尚無支出</div>';
+ $('exps').querySelectorAll('[data-x]').forEach(function(x){x.onclick=function(){del('exps',x.dataset.x)}})}
+function renderAll(){fill();renderChk();renderPlan();renderPay()}
+
+msg('📱 僅存在這支手機（連線同步中…）');localSync();
+// shared mode
+var tm=setTimeout(function(){},0);
+(async function(){
+ try{if(!(window.claude&&claude.use))return;var db=await claude.use('db');if(!db)return;DB=db;
+  msg('🟢 多人同步中：所有人看到同一份行程與帳');
+  ['exps','plan','chk'].forEach(function(c){db.collection(c).onSnapshot(function(q){S[c]=q.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})});renderAll()},function(){msg('⚠️ 無法讀取共用資料')})});
+  db.doc('cfg/main').onSnapshot(function(s){S.cfg=s.exists?s.data():{};renderAll()},function(){});
+  S.exps=[];S.plan=[];S.chk=[];renderAll();
+ }catch(e){}
+})();
+})();
+</script>
+</body>
+</html>
